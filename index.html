@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>كرت تهنئة تفاعلي</title>
+  <style>
+    :root{
+      --bg:#0b1020;
+      --card:#1c2541;
+      --card2:#3a506b;
+      --accent:#ffb703;
+      --text:#fff;
+      --good:#00e5a8;
+      --pink:#ff4d8d;
+      --purple:#7c4dff;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:"Cairo",system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:radial-gradient(1200px 600px at 50% -10%,#21325b 0%,#0b1020 60%);color:var(--text);}
+
+    .stage{position:relative;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px;overflow:hidden}
+
+    /* أرضية لطيفة */
+    .floor{position:absolute;inset:auto -10% 0 -10%;height:35vh;background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.25) 10%,rgba(0,0,0,.6) 100%);filter:blur(6px);z-index:1}
+
+    /* الكرت */
+    .card-wrap{position:relative;z-index:10; perspective:1400px;}
+
+    .card{width:min(92vw,560px);height:min(60vh,420px);position:relative;cursor:pointer;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.4,.6,.2,1.2);}
+    .card.closed{transform:rotateX(0)}
+    .card.open{transform:rotateX(25deg)}
+
+    .panel{position:absolute;inset:0;border-radius:18px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.55),0 10px 25px rgba(0,0,0,.25);}
+    .front{background:linear-gradient(160deg,var(--card2),var(--card));display:grid;place-items:center;border:1px solid rgba(255,255,255,.1);transform-origin:bottom;transition:transform .55s cubic-bezier(.4,.6,.2,1.2);}
+    .card.open .front{transform:rotateX(-92deg)}
+
+    .front h1{margin:0;font-size:clamp(24px,4.5vw,40px);letter-spacing:2px}
+
+    .inside{background:linear-gradient(160deg,#101833,#0b1020);padding:26px;border:1px solid rgba(255,255,255,.12);display:flex;flex-direction:column;gap:10px;transform:rotateX(-92deg);transform-origin:top;transition:transform .55s cubic-bezier(.4,.6,.2,1.2);}
+    .card.open .inside{transform:rotateX(0)}
+
+    .title{font-weight:800;font-size:clamp(20px,4vw,32px);color:var(--accent)}
+    .msg{line-height:1.8;font-size:clamp(14px,2.8vw,18px)}
+
+    /* كيك أسفل الكرت (لا يغطي الكرت) */
+    .cake{position:absolute;left:50%;transform:translateX(-50%);bottom:-18px;z-index:5;display:flex;gap:6px;align-items:end}
+    .cake .emoji{font-size:clamp(28px,6vw,44px);filter:drop-shadow(0 6px 8px rgba(0,0,0,.45))}
+
+    /* زينة أعلام (خلف الكرت) */
+    .garlands{position:absolute;inset:0;pointer-events:none;z-index:2}
+    .tri{position:absolute;width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-top:20px solid var(--pink);opacity:.95}
+    .rope{position:absolute;left:0;right:0;top:8%;height:0;border-top:3px dashed rgba(255,255,255,.35)}
+
+    /* بالونات (خلف الكرت) */
+    .balloon{position:absolute;bottom:-15vh;width:22px;height:28px;border-radius:50% 50% 48% 52%;background:var(--good);box-shadow:inset -5px -8px 0 rgba(0,0,0,.15);z-index:1;}
+    .balloon::after{content:"";position:absolute;left:50%;top:100%;width:1.1px;height:60px;background:rgba(255,255,255,.55)}
+
+    @keyframes floatUp{
+      0%{transform:translateY(0) scale(1)}
+      100%{transform:translateY(-120vh) scale(1.04)}
+    }
+
+    /* كونفيتي (خلف الكرت) */
+    .confetti{position:absolute;width:8px;height:12px;background:#fff;top:-5vh;z-index:1;opacity:.9}
+    @keyframes fall{to{transform:translateY(120vh) rotate(540deg)}}
+
+    /* تلميح الضغط */
+    .hint{position:absolute;inset:auto 0 -50px 0;text-align:center;opacity:.75;font-size:14px}
+
+    /* لمسات */
+    .glow{position:absolute;inset:-12%;background:radial-gradient(450px 200px at 50% 90%,rgba(255,183,3,.18),transparent 60%);z-index:0}
+
+    /* تجاوب */
+    @media (max-width:520px){
+      .hint{bottom:-40px}
+    }
+  </style>
+</head>
+<body>
+  <div class="stage" id="stage">
+    <div class="glow"></div>
+    <div class="garlands" id="garlands" aria-hidden="true"></div>
+
+    <div class="card-wrap">
+      <div id="card" class="card closed" role="button" aria-pressed="false" aria-label="اضغط لفتح الكرت">
+        <div class="panel front">
+          <h1>اضغط لفتح الكرت 🎁</h1>
+        </div>
+        <div class="panel inside">
+          <div class="title" id="title">عنوان التهنئة</div>
+          <div class="msg" id="msg">هنا تظهر رسالتك الجميلة. اضغط في أي مكان على الكرت لإغلاقه ثم افتحه مجددًا لرسالة جديدة.</div>
+          <div class="cake" aria-hidden="true">
+            <span class="emoji">🎂</span>
+            <span class="emoji">🕯️</span>
+            <span class="emoji">🎉</span>
+          </div>
+          <div class="hint">اضغط لإغلاق / فتح</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="floor"></div>
+  </div>
+
+<script>
+(()=>{
+  const card = document.getElementById('card');
+  const stage = document.getElementById('stage');
+  const garlands = document.getElementById('garlands');
+  const titleEl = document.getElementById('title');
+  const msgEl = document.getElementById('msg');
+
+  // رسائل تتغير كل مرة يفتح فيها الكرت
+  const messages = [
+    {t:'كل سنة وانت طيبة🎈', m:' كل سنة وانت طيب، يا عمتو أسماء يا أفضل عمة'},
+    {t:'كل عام وأنت بخير💖', m:'كل سنة وأنت طيبة وعقبال 100 سنة'},
+
+  ];
+  let msgIndex = 0;
+
+  let balloonTimer = null;
+  let confettiTimer = null;
+  let garlandsDrawn = false;
+
+  function nextMessage(){
+    const data = messages[msgIndex % messages.length];
+    msgIndex++;
+    titleEl.textContent = data.t;
+    msgEl.textContent = data.m;
+  }
+
+  function rand(min,max){return Math.random()*(max-min)+min}
+
+  function spawnBalloon(){
+    const b = document.createElement('div');
+    b.className = 'balloon';
+    // ألوان متنوعة للبالونات
+    const colors = ['#ff4d8d','#ffb703','#00e5a8','#7c4dff','#38bdf8','#f97316'];
+    b.style.background = colors[Math.floor(Math.random()*colors.length)];
+    b.style.left = rand(-8,108)+"%";
+    b.style.animation = `floatUp ${rand(8,14)}s linear forwards`;
+    stage.appendChild(b);
+    // إزالة بعد النهاية
+    const remove = ()=> b.remove();
+    b.addEventListener('animationend', remove);
+    // أمان إضافي
+    setTimeout(remove, 16000);
+  }
+
+  function spawnConfetti(){
+    const c = document.createElement('div');
+    c.className='confetti';
+    const colors=['#f87171','#fbbf24','#34d399','#60a5fa','#a78bfa','#f472b6'];
+    c.style.background = colors[Math.floor(Math.random()*colors.length)];
+    c.style.left = rand(-6,106)+"%";
+    c.style.animation = `fall ${rand(5,9)}s linear forwards`;
+    stage.appendChild(c);
+    setTimeout(()=>c.remove(), 10000);
+  }
+
+  function drawGarlands(){
+    garlands.innerHTML = '';
+    const rope = document.createElement('div');
+    rope.className='rope';
+    garlands.appendChild(rope);
+    const width = window.innerWidth;
+    const count = Math.ceil(width/34);
+    for(let i=0;i<count;i++){
+      const tri = document.createElement('div');
+      tri.className='tri';
+      const colors=['#ff4d8d','#ffb703','#00e5a8','#7c4dff','#38bdf8','#f97316'];
+      tri.style.borderTopColor = colors[i%colors.length];
+      tri.style.top = 'calc(8% + 3px)';
+      tri.style.left = (i*34 + 10)+'px';
+      tri.style.transform = `rotate(${(i%2?8:-8)}deg)`;
+      garlands.appendChild(tri);
+    }
+    garlandsDrawn = true;
+  }
+
+  function startEffects(){
+    if(!garlandsDrawn) drawGarlands();
+    // بالونات
+    balloonTimer = setInterval(spawnBalloon, 300);
+    // كونفيتي
+    confettiTimer = setInterval(spawnConfetti, 120);
+  }
+
+  function stopEffects(){
+    clearInterval(balloonTimer); balloonTimer=null;
+    clearInterval(confettiTimer); confettiTimer=null;
+    // إزالة العناصر المتحركة فقط (لا نمس الكرت)
+    stage.querySelectorAll('.balloon,.confetti').forEach(el=>el.remove());
+  }
+
+  function openCard(){
+    card.classList.remove('closed');
+    card.classList.add('open');
+    card.setAttribute('aria-pressed','true');
+    nextMessage();
+    startEffects();
+  }
+  function closeCard(){
+    card.classList.remove('open');
+    card.classList.add('closed');
+    card.setAttribute('aria-pressed','false');
+    stopEffects();
+  }
+
+  // جعل التأثيرات خلف الكرت دومًا
+  // z-index مضبوط: stage children (balloon/confetti z=1) < card z=10
+
+  // تبديل بالحركة
+  card.addEventListener('click',()=>{
+    if(card.classList.contains('open')) closeCard(); else openCard();
+  });
+
+  // دعم لوحة المفاتيح
+  card.tabIndex=0;
+  card.addEventListener('keydown',(e)=>{
+    if(e.key==='Enter' || e.key===' '){ e.preventDefault(); card.click(); }
+  });
+
+  // إعادة رسم الزينة عند تغيير المقاس
+  window.addEventListener('resize',()=>{ garlandsDrawn=false; drawGarlands(); });
+
+})();
+</script>
+</body>
+</html>
